@@ -1,8 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { Icon, type IconName } from "@/components/icon";
 import { ActionButton, Header, SiteProvider } from "@/components/site-interactions";
 import { siteConfig } from "@/lib/site-config";
+import { SuccessStoryCard } from "@/components/success-story-card";
+import { successStories } from "@/lib/success-stories";
 
 const services: { title: string; icon: IconName; description: string; bullets: string[] }[] = [
   { title: "Study Visa", icon: "passport", description: "Complete visa guidance — from documentation to interview preparation.", bullets: ["Organize your application documents", "Understand the application process", "Prepare confidently for your interview"] },
@@ -24,12 +27,6 @@ const journey: { title: string; description: string; icon: IconName }[] = [
   { title: "Documentation", description: "Get a clear checklist and expert support to prepare your documents.", icon: "document" },
   { title: "Applications & Visa", description: "Apply to universities / programs and complete your visa process with our guidance.", icon: "plane" },
   { title: "Arrival in Germany", description: "Travel, settle in, and get post-arrival support for a smooth start.", icon: "building" },
-];
-
-const stories = [
-  { name: "Arjun Mehta", city: "Berlin", initials: "AM", quote: "GOFASTGERMANY made my master’s application and visa process so smooth. The team was always available, clear, and super supportive. I’m now studying at my dream university in Berlin!" },
-  { name: "Priya Sharma", city: "Munich", initials: "PS", quote: "I got admitted to an Ausbildung program with their guidance. From documents to visa and even pre-departure tips, everything was well organized. Highly recommend them!" },
-  { name: "Rohit Verma", city: "Hamburg", initials: "RV", quote: "The team helped me from shortlisting universities to my visa approval. Their personalized guidance and quick responses really made a difference. A truly reliable partner for Germany!" },
 ];
 
 const resources = [
@@ -93,17 +90,18 @@ export default function Home() {
       </section>
 
       <section className="section container stories-section" id="stories">
-        <div className="stories-heading"><div><h2>Success Stories</h2><p>Real experiences from students who’ve taken their next big step to Germany with us.</p></div><span className="trust-badge"><Icon name="users" />Trusted by students across Europe pathways</span></div>
-        <div className="stories-grid">{stories.map((story, i) => <article className="story-card" key={story.name}><div className="story-person"><span className={`avatar avatar-${i}`}>{story.initials}</span><div><h3>{story.name}</h3><p><Icon name="pin" />{story.city}, Germany</p><span className="stars" aria-label="5 out of 5 stars">★★★★★</span></div></div><blockquote><span className="quote-mark" aria-hidden="true">“</span>{story.quote}</blockquote></article>)}</div>
+        <div className="stories-heading"><div><h2>Success Stories</h2><p>Celebrating our students’ Germany study visa approvals for the 2026 intake.</p></div><span className="trust-badge"><Icon name="graduation" />Our students’ next chapter in Germany</span></div>
+        <div className="stories-grid">{successStories.map(story => <SuccessStoryCard key={story.slug} story={story} />)}</div>
+        <div className="stories-view-all"><Link className="button button-outline" href="/success-stories/">View All Success Stories</Link></div>
       </section>
 
       <section className="section container resources-section" id="resources">
         <SectionHeading title="Resources for Your Journey" description="Guides, tips, and practical resources to help you plan, apply, and succeed in Germany." />
-        <div className="resources-grid">{resources.map(resource => <article className="resource-card" key={resource.title}><div className="resource-image"><Image src={`/images/${resource.image}`} alt="" fill sizes="(max-width: 600px) 100vw, 33vw" /><span>{resource.imageLabel}</span></div><div className="resource-content"><h3>{resource.title}</h3><p>{resource.description}</p><ActionButton kind="resource" title={resource.title} description="Start with these practical steps and speak with our team for guidance tailored to your situation." bullets={resource.bullets} className="text-link">Read Guide <span aria-hidden="true">+</span></ActionButton></div></article>)}</div>
+        <div className="resources-grid">{resources.map(resource => <article className="resource-card" key={resource.title}><div className="resource-image"><Image src={`/images/${resource.image}`} alt="" fill sizes="(max-width: 600px) 100vw, 33vw" /><span>{resource.imageLabel}</span></div><div className="resource-content"><h3>{resource.title}</h3><p>{resource.description}</p><ActionButton kind="service" title={resource.title} description="Start with these practical steps and speak with our team for guidance tailored to your situation." bullets={resource.bullets} className="text-link">Read Guide <span aria-hidden="true">+</span></ActionButton></div></article>)}</div>
       </section>
 
       <section className="container consultation-section" id="contact"><div className="consultation-banner"><div className="gate-image"><Image src="/images/brandenburg-gate.jpg" alt="The illuminated Brandenburg Gate in Berlin at night" fill sizes="(max-width: 700px) 100vw, 50vw" /></div><div className="consultation-copy"><h2>Ready to Start Your<br /><span>Germany Journey?</span></h2><p>Get expert guidance, a clear plan, and end-to-end support to study, train, or build your career in Germany.</p><div className="consultation-actions"><ActionButton kind="consultation">Book a Consultation</ActionButton><a className="button button-outline-light" href={siteConfig.whatsappUrl} target="_blank" rel="noopener noreferrer"><Icon name="chat" />Talk on WhatsApp</a></div></div><div className="banner-ribbon" aria-hidden="true" /></div></section>
     </main>
-    <footer className="site-footer"><div className="container footer-grid"><div className="footer-brand"><Brand light /><p>Your trusted partner for studying, training, and building a career in Germany.</p><a href={siteConfig.whatsappUrl} className="footer-chat" target="_blank" rel="noopener noreferrer"><Icon name="chat" />Let’s talk about your future</a></div><div><h3>Quick Links</h3><a href="#home">Home</a><a href="#about">About Us</a><a href="#stories">Success Stories</a><a href="#resources">Resources & Guides</a><a href="#contact">Contact</a></div><div><h3>Our Services</h3>{services.map(service => <ActionButton key={service.title} kind="service" title={service.title} description={service.description} bullets={service.bullets} className="footer-service">{service.title}</ActionButton>)}</div><div className="footer-contact"><h3>Get in Touch</h3><a href={`mailto:${siteConfig.email}`}><Icon name="mail" />{siteConfig.email}</a><a href={`tel:+${siteConfig.whatsappNumber}`}><Icon name="phone" />{siteConfig.displayPhone}</a><p><Icon name="pin" />Germany & India Support</p><a className="whatsapp-outline" href={siteConfig.whatsappUrl} target="_blank" rel="noopener noreferrer"><Icon name="chat" />Chat on WhatsApp</a></div></div><div className="container footer-bottom"><p>© {new Date().getFullYear()} GOFASTGERMANY. All rights reserved.</p><span>Study. Train. Work. Thrive.</span></div></footer>
+    <footer className="site-footer"><div className="container footer-grid"><div className="footer-brand"><Brand light /><p>Your trusted partner for studying, training, and building a career in Germany.</p><a href={siteConfig.whatsappUrl} className="footer-chat" target="_blank" rel="noopener noreferrer"><Icon name="chat" />Let’s talk about your future</a></div><div><h3>Quick Links</h3><a href="#home">Home</a><a href="#about">About Us</a><Link href="/success-stories/">Success Stories</Link><a href="#resources">Resources & Guides</a><a href="#contact">Contact</a></div><div><h3>Our Services</h3>{services.map(service => <ActionButton key={service.title} kind="service" title={service.title} description={service.description} bullets={service.bullets} className="footer-service">{service.title}</ActionButton>)}</div><div className="footer-contact"><h3>Get in Touch</h3><a href={`mailto:${siteConfig.email}`}><Icon name="mail" />{siteConfig.email}</a><a href={`tel:+${siteConfig.whatsappNumber}`}><Icon name="phone" />{siteConfig.displayPhone}</a><p><Icon name="pin" />Germany & India Support</p><a className="whatsapp-outline" href={siteConfig.whatsappUrl} target="_blank" rel="noopener noreferrer"><Icon name="chat" />Chat on WhatsApp</a></div></div><div className="container footer-bottom"><p>© {new Date().getFullYear()} GOFASTGERMANY. All rights reserved.</p><span>Study. Train. Work. Thrive.</span></div></footer>
   </SiteProvider>;
 }
