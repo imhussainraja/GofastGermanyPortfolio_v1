@@ -1,0 +1,62 @@
+.assessment-dialog { width: min(680px, calc(100% - 32px)); }
+.assessment-dialog .dialog-body { padding: 60px 30px 30px; }
+.assessment-tools [hidden] { display: none; }
+.assessment-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.assessment-tabs { display: flex; gap: 5px; border: 1px solid #eee5c9; background: #fffcf3; padding: 6px; border-radius: 17px; }
+.assessment-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 0; border: 0; background: transparent; padding: 13px 7px; border-radius: 12px; color: #63656d; font-size: 12px; line-height: 1.5; font-weight: 700; }
+.assessment-tabs button .icon { width: 17px; height: 17px; }
+.assessment-tabs button[aria-selected=true] { background: #fff; color: var(--ink); box-shadow: 0 4px 12px #19202d0a; }
+.assessment-tabs button:hover { color: #805b00; }
+.assessment-tool-heading { display: flex; align-items: center; gap: 14px; padding-block: 25px 22px; margin-bottom: 23px; border-bottom: 1px solid var(--line); }
+.assessment-tool-heading > span { display: grid; place-items: center; width: 49px; height: 49px; border-radius: 14px; background: var(--yellow); flex-shrink: 0; }
+.assessment-tool-heading > span .icon { width: 25px; height: 25px; }
+.assessment-tool-heading h2 { font-size: 22px; line-height: 1.35; letter-spacing: -0.6px; margin: 0; }
+.assessment-tool-heading p { color: #6d7079; font-size: 13px; line-height: 1.6; margin-top: 4px; }
+.assessment-tools [role=tabpanel] > p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+.assessment-form { display: grid; gap: 17px; }
+.assessment-field { display: grid; gap: 7px; min-width: 0; color: #4d515c; font-size: 12px; font-weight: 600; line-height: 1.6; }
+.assessment-field input, .assessment-field select { width: 100%; min-width: 0; border: 1px solid #e1e2e5; border-radius: 11px; padding: 13px 14px; background: #fafaf9; color: var(--ink); font-size: 14px; line-height: 1.5; font-weight: 400; }
+.assessment-field input::placeholder { color: #888b94; opacity: 1; }
+.assessment-field select { appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234d515c' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; text-overflow: ellipsis; cursor: pointer; }
+.assessment-field input:focus, .assessment-field select:focus { outline: 2px solid #dcb836; outline-offset: 2px; border-color: #dcb836; }
+.assessment-icon-input { display: flex; align-items: center; min-height: 54px; border: 1px solid #e1e2e5; border-radius: 11px; overflow: hidden; background: #fafaf9; }
+.assessment-icon-input > .icon { width: 18px; height: 18px; color: #887239; margin-inline: 14px; }
+.assessment-icon-input input, .assessment-icon-input select { border: 0; border-left: 1px solid #eeece4; border-radius: 0; min-height: 52px; }
+.assessment-icon-input:focus-within { outline: 2px solid #dcb836; outline-offset: 2px; }
+.assessment-icon-input input:focus, .assessment-icon-input select:focus { outline: 0; }
+.assessment-field [aria-invalid=true] { border-color: #bf514a; }
+.assessment-error { font-size: 11px; font-weight: 450; line-height: 1.6; color: #b03630; }
+.assessment-primary { width: 100%; min-height: 48px; white-space: normal; text-align: center; font-size: 13px; }
+.assessment-primary .icon { width: 18px; height: 18px; }
+.assessment-footer-note { color: #73767e; font-size: 11px; line-height: 1.8; text-align: center; margin-top: 17px; }
+.assessment-actions { display: flex; align-items: stretch; gap: 10px; margin-top: 5px; }
+.assessment-back { border: 1px solid #dfe1e4; border-radius: 12px; background: #f0f1f3; color: #555a65; font-size: 22px; line-height: 1; font-weight: 700; padding: 11px 18px; flex-shrink: 0; }
+.assessment-zone { padding: 23px; border-radius: 16px; border: 1px solid; }
+.assessment-zone-green { background: #f0f9f0; border-color: #b8d9bb; }
+.assessment-zone-grey { background: #f4f5f7; border-color: #d2d6dd; }
+.assessment-zone-red { background: #fff3f1; border-color: #edc1bb; }
+.assessment-zone-label { display: inline-block; border-radius: 25px; font-size: 11px; line-height: 1.4; font-weight: 800; letter-spacing: 0.04em; padding: 6px 12px; color: #fff; background: #566171; }
+.assessment-zone-green .assessment-zone-label { background: #2c7138; }
+.assessment-zone-red .assessment-zone-label { background: #a53229; }
+.assessment-zone p { font-size: 14px; color: #4e535e; line-height: 1.8; margin-top: 12px; }
+.assessment-result > .assessment-primary { margin-top: 22px; }
+.assessment-edit { display: block; margin: 13px auto 0; padding: 3px; border: 0; background: none; color: #805b00; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+.assessment-anabin { font-size: 14px; line-height: 1.8; color: var(--muted); }
+.assessment-anabin ol { margin: 22px 0; padding-left: 22px; display: grid; gap: 16px; }
+.assessment-anabin .assessment-primary { margin-top: 25px; }
+.assessment-anabin-source { display: block; text-align: center; margin-top: 19px; font-size: 11px; color: #805b00; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .assessment-dialog { width: calc(100% - 24px); }
+  .assessment-dialog .dialog-body { padding: 58px 20px 25px; }
+  .assessment-tabs { gap: 3px; padding: 5px; border-radius: 14px; }
+  .assessment-tabs button { flex-direction: column; gap: 5px; padding: 10px 3px; font-size: 10px; }
+  .assessment-tabs button .icon { width: 16px; height: 16px; }
+  .assessment-tool-heading { gap: 11px; padding-top: 23px; }
+  .assessment-tool-heading > span { width: 41px; height: 41px; border-radius: 11px; }
+  .assessment-tool-heading > span .icon { width: 22px; height: 22px; }
+  .assessment-tool-heading h2 { font-size: 20px; letter-spacing: -0.5px; }
+  .assessment-tool-heading p { font-size: 11px; }
+  .assessment-field input, .assessment-field select { font-size: 16px; padding-block: 12px; }
+  .assessment-zone { padding: 20px; }
+}
+@media (max-width: 370px) { .assessment-dialog .dialog-body { padding-inline: 16px; } .assessment-tabs button { font-size: 9px; } .assessment-tool-heading h2 { font-size: 18px; } }

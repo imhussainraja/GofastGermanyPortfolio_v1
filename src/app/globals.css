@@ -213,6 +213,15 @@ h1, h2, h3 { color: #10131b; }
 .grade-result, .pathway-result { border-radius: 14px; padding: 23px; margin-top: 22px; background: #fff8df; }
 .grade-result { display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; text-align: center; }
 .grade-result strong { font-size: 52px; letter-spacing: -2px; }
+.grade-formula { border: 1px solid #f0dda0; background: #fffbef; border-radius: 13px; padding: 17px; margin-top: 20px; }
+.grade-formula h3 { color: #805b00; font-size: 12px; font-weight: 750; margin-bottom: 13px; }
+.grade-equation { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; font-size: 12px; line-height: 1.5; font-weight: 600; }
+.grade-fraction { display: inline-flex; flex-direction: column; text-align: center; }
+.grade-fraction > span { padding: 3px 6px; }
+.grade-fraction > span:first-child { border-bottom: 1px solid #a58c45; }
+.grade-field-help { color: #686a70; font-size: 11px; line-height: 1.65; font-weight: 400; }
+.grade-example { padding: 14px 16px; background: #faf9f6; border: 1px solid var(--line); border-radius: 11px; font-size: 12px; line-height: 1.7; color: var(--muted); margin-top: 20px; }
+.grade-calculation { font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; max-width: 100%; }
 .pathway-result h3 { font-size: 18px; margin-bottom: 10px; }
 .pathway-result p { font-size: 14px; line-height: 1.55; margin-bottom: 15px; }
 .pathway-result .button { white-space: normal; }

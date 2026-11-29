@@ -56,8 +56,8 @@ export default function Home() {
       <section className="section container tools-section" id="tools">
         <SectionHeading title="Smart Assessment Tools" description="Make informed decisions with our free, easy-to-use tools before you apply." />
         <div className="tools-grid">
-          <article className="tool-card tool-yellow"><Icon name="clipboard" /><h3>Eligibility Checker</h3><p>Find out where to start with your desired program in Germany.</p><ActionButton kind="eligibility">Check Eligibility</ActionButton><Icon name="clipboard" className="tool-watermark" /></article>
-          <article className="tool-card tool-red"><Icon name="calculator" /><h3>German Grade Calculator</h3><p>Convert your academic grades to the German grading system (1.0 – 4.0).</p><ActionButton kind="grade">Calculate Grade</ActionButton><Icon name="calculator" className="tool-watermark" /></article>
+          <article className="tool-card tool-yellow"><Icon name="clipboard" /><h3>Master’s Eligibility Checker</h3><p>Review your master’s profile with a green, grey, or red preparation assessment.</p><ActionButton kind="eligibility">Check Eligibility</ActionButton><Icon name="clipboard" className="tool-watermark" /></article>
+          <article className="tool-card tool-red"><Icon name="calculator" /><h3>German Grade Calculator</h3><p>Use the modified Bavarian formula with your maximum, minimum passing, and obtained grades.</p><ActionButton kind="grade">Calculate Grade</ActionButton><Icon name="calculator" className="tool-watermark" /></article>
           <article className="tool-card tool-purple"><Icon name="layers" /><h3>Anabin Status Checker</h3><p>Check the recognition status of your university and degree in Germany (Anabin).</p><a href="https://anabin.kmk.org/" target="_blank" rel="noopener noreferrer" className="button button-yellow">Check Anabin Status</a><Icon name="building" className="tool-watermark" /></article>
         </div>
       </section>

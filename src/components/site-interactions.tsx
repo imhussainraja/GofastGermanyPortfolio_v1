@@ -5,6 +5,7 @@ import { Brand } from "./brand";
 import { Icon } from "./icon";
 import { siteConfig } from "@/lib/site-config";
 import Link from "next/link";
+import { AssessmentTools } from "./assessment-tools";
 
 type DialogKind = "eligibility" | "grade" | "service";
 type DialogContent = { kind: DialogKind; title?: string; description?: string; bullets?: readonly string[] };
@@ -27,12 +28,12 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const titles: Record<DialogKind, string> = { eligibility: "Find your Germany pathway", grade: "German Grade Calculator", service: "How we can help" };
   return <DialogContext.Provider value={setContent}>
     {children}
-    <dialog ref={dialog} className="site-dialog" aria-labelledby="dialog-title" onCancel={() => setContent(null)} onClose={e => { if (!e.currentTarget.open) setContent(null); }} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) setContent(null); } }}>
+    <dialog ref={dialog} className={`site-dialog${content?.kind === "eligibility" || content?.kind === "grade" ? " assessment-dialog" : ""}`} aria-labelledby="dialog-title" onCancel={() => setContent(null)} onClose={e => { if (!e.currentTarget.open) setContent(null); }} onClick={e => { if (e.target === e.currentTarget) { const rect = e.currentTarget.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) setContent(null); } }}>
       {content && <div className="dialog-body" key={`${content.kind}-${content.title}`}>
         <button type="button" className="dialog-close" aria-label="Close dialog" onClick={() => setContent(null)}><Icon name="close" /></button>
-        <span className="eyebrow">Your future starts with a conversation</span>
-        <h2 id="dialog-title">{content.title || titles[content.kind]}</h2>
-        {content.kind === "grade" ? <GradeCalculator /> : content.kind === "eligibility" ? <PathwayFinder /> : <>
+        {content.kind === "eligibility" || content.kind === "grade" ? <AssessmentTools initialTab={content.kind} gradeCalculator={<GradeCalculator />} /> : <>
+          <span className="eyebrow">Your future starts with a conversation</span>
+          <h2 id="dialog-title">{content.title || titles[content.kind]}</h2>
           <p>{content.description}</p>
           <ul className="detail-list">{content.bullets?.map(item => <li key={item}><Icon name="check" />{item}</li>)}</ul>
           <a className="button button-yellow" href={`${siteConfig.whatsappUrl}?text=${encodeURIComponent(`Hi GoFast Germany, I would like to know more about ${content.title}.`)}`} target="_blank" rel="noopener noreferrer">Discuss with our team <Icon name="chat" /></a>
@@ -56,30 +57,26 @@ export function Header({ activePage = "home" }: { activePage?: "home" | "blog" |
 }
 
 function GradeCalculator() {
-  const [result, setResult] = useState<string | null>(null);
+  const [result, setResult] = useState<{ grade: string; best: number; pass: number; obtained: number } | null>(null);
   const [error, setError] = useState("");
+  function clearResult() { setResult(null); setError(""); }
   function calculate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const data = new FormData(e.currentTarget);
-    const best = Number(data.get("best")), pass = Number(data.get("pass")), obtained = Number(data.get("obtained"));
-    if (best === pass || obtained < Math.min(best, pass) || obtained > Math.max(best, pass)) { setError("Enter different best and passing grades, with your grade between them."); setResult(null); return; }
-    setError(""); setResult((1 + 3 * ((best - obtained) / (best - pass))).toFixed(2));
+    const values = ["best", "pass", "obtained"].map(name => String(data.get(name) ?? "").trim());
+    const [best, pass, obtained] = values.map(Number);
+    if (values.some(value => value === "") || ![best, pass, obtained].every(Number.isFinite)) { setError("Enter a valid number in all three fields."); setResult(null); return; }
+    if (best === pass) { setError("The maximum grade and minimum passing grade must be different."); setResult(null); return; }
+    if (obtained < Math.min(best, pass) || obtained > Math.max(best, pass)) { setError("Your obtained grade must lie between the maximum grade and minimum passing grade. Check that all three values use the same scale."); setResult(null); return; }
+    const converted = 1 + 3 * ((best - obtained) / (best - pass));
+    if (!Number.isFinite(converted)) { setError("These values cannot be converted. Check your grading scale and try again."); setResult(null); return; }
+    setError(""); setResult({ grade: converted.toFixed(2), best, pass, obtained });
   }
-  return <><p>Get an indicative conversion using the modified Bavarian formula. Use the official limits of your grading scale.</p><form className="dialog-form" onSubmit={calculate}>
-    <label>Best possible grade<input type="number" name="best" step="any" required placeholder="e.g. 100" /></label>
-    <label>Lowest passing grade<input type="number" name="pass" step="any" required placeholder="e.g. 40" /></label>
-    <label>Your obtained grade<input type="number" name="obtained" step="any" required placeholder="e.g. 80" /></label>
+  return <><p>Estimate your German grade using the modified Bavarian formula. Enter all three values from the same CGPA or percentage scale.</p>
+    <section className="grade-formula" aria-label="Modified Bavarian formula"><h3>Modified Bavarian formula</h3><div className="grade-equation" role="math" aria-label="German grade equals 1 plus 3 times (maximum grade minus obtained grade) divided by (maximum grade minus minimum passing grade)."><span aria-hidden="true">German grade = 1 + 3 ×</span><span className="grade-fraction" aria-hidden="true"><span>Maximum − Obtained</span><span>Maximum − Minimum passing</span></span></div></section>
+    <form className="dialog-form grade-form" onSubmit={calculate} onChange={clearResult}>
+    <label htmlFor="grade-maximum">Maximum grade (best possible)<input id="grade-maximum" type="number" name="best" step="any" required placeholder="e.g. 4.0 or 100" aria-describedby="grade-maximum-help" /><span className="grade-field-help" id="grade-maximum-help">The best attainable grade on your institution’s scale, even if a lower number is better.</span></label>
+    <label htmlFor="grade-minimum">Minimum passing grade<input id="grade-minimum" type="number" name="pass" step="any" required placeholder="e.g. 2.0 or 40 — check your institution" aria-describedby="grade-minimum-help" /><span className="grade-field-help" id="grade-minimum-help">Use the minimum grade required to pass or earn your qualification, not zero unless your official scale says so.</span></label>
+    <label htmlFor="grade-obtained">Your obtained grade<input id="grade-obtained" type="number" name="obtained" step="any" required placeholder="e.g. 3.0 or 80" aria-describedby="grade-obtained-help" /><span className="grade-field-help" id="grade-obtained-help">Your overall CGPA or percentage from the same grading scale.</span></label>
     <button className="button button-yellow" type="submit">Calculate my grade</button>
-  </form>{error && <p className="form-error" role="alert">{error}</p>}{result && <div className="grade-result" role="status"><span>Your estimated German grade</span><strong>{result}</strong><span>1.0 is the best grade · 4.0 is a passing grade</span></div>}<p className="form-note">An estimate, not an official conversion. The receiving university decides the final grade. <a href="https://www.tum.de/en/studies/application/application-info-portal/grade-conversion-formula-for-grades-earned-outside-germany" target="_blank" rel="noopener noreferrer">About the formula</a></p></>;
+  </form>{error && <p className="form-error" role="alert">{error}</p>}{result ? <div className="grade-result" role="status"><span>Your estimated German grade</span><strong>{result.grade}</strong><span className="grade-calculation">1 + 3 × ({result.best} − {result.obtained}) ÷ ({result.best} − {result.pass}) = {result.grade}</span><span>1.0 = best grade · 4.0 = minimum passing grade</span></div> : <p className="grade-example">Example only: maximum 4.0, minimum pass 2.0, obtained 3.0 → German grade 2.50. Your institution’s passing grade may differ.</p>}<p className="form-note">This is an estimate. Your university determines the official conversion and rounding. <a href="https://www.tum.de/en/studies/application/application-info-portal/grade-conversion-formula-for-grades-earned-outside-germany" target="_blank" rel="noopener noreferrer">View TUM’s formula guidance</a></p></>;
 }
-
-function PathwayFinder() {
-  const [pathway, setPathway] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const paths = ["Bachelor’s degree", "Master’s degree", "Ausbildung", "Au-Pair", "Opportunity Card", "Study visa support"];
-  return <><p>Tell us what you have in mind. We’ll help you understand the next steps for your preferred pathway.</p><form className="dialog-form" onSubmit={e => { e.preventDefault(); setSubmitted(true); }}>
-    <label>I’m interested in<select value={pathway} required onChange={e => { setPathway(e.target.value); setSubmitted(false); }}><option value="">Choose a pathway</option>{paths.map(path => <option key={path}>{path}</option>)}</select></label>
-    <label>Highest completed education<select required defaultValue=""><option value="" disabled>Select your education</option><option>Secondary school</option><option>Diploma / vocational training</option><option>Bachelor’s degree</option><option>Master’s degree or higher</option></select></label>
-    <button type="submit" className="button button-yellow">Show my next steps</button>
-  </form>{submitted && <div className="pathway-result" role="status"><h3>Your next step: a personal profile review</h3><p>For {pathway}, prepare your academic records, language certificates (if available), and a short summary of your goals. Our team can review your profile and discuss suitable options.</p><a className="button button-yellow" href={`${siteConfig.whatsappUrl}?text=${encodeURIComponent(`Hi GoFast Germany, I’m interested in ${pathway}. Could you help me review my profile?`)}`} target="_blank" rel="noopener noreferrer">Request a profile review <Icon name="chat" /></a><p className="form-note">This tool helps you prepare for a consultation. It does not confirm admission or visa eligibility.</p></div>}</>;
-}
-

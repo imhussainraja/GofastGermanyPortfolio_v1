@@ -48,7 +48,7 @@ The repository setup does not create or deploy a Vercel project by itself.
 - `src/app/globals.css`: responsive styles and colors.
 - `src/app/layout.tsx`: page title, description, and document language.
 - `src/app/not-found.tsx`: exported 404 page.
-- `src/components/site-interactions.tsx`: mobile navigation, service dialogs, pathway preparation tool, grade calculator, and links to the booking page.
+- `src/components/site-interactions.tsx`: mobile navigation, assessment-tool dialogs, grade calculator, and links to the booking page.
 - `src/components/consultation-booking-form.tsx`: consultation day/time selection and contact form.
 - `src/lib/booking.ts`: consultant name, session duration, time zone, requested time windows, and shared validation.
 - `src/lib/consultation-handler.ts`: server-side validation and Resend email delivery.
@@ -60,24 +60,33 @@ The repository setup does not create or deploy a Vercel project by itself.
 
 ## Homepage interactions
 
-The grade calculator uses the modified Bavarian formula and validates both ascending and descending grading scales. It produces an indicative result; the receiving university decides the official conversion. The Anabin button opens the official database. The eligibility tool is a consultation preparation flow, not an admission or visa eligibility determination.
+The homepage grade calculator displays the modified Bavarian formula, `1 + 3 × (maximum − obtained) / (maximum − minimum passing)`, and asks for the maximum/best attainable grade, minimum passing grade, and obtained overall grade. All values must use the same scale. It supports both higher-is-better and lower-is-better scales, rejects invalid or out-of-range values and equal endpoints, and clears stale results when inputs change. The result is shown to two decimal places with the substituted calculation; official conversion and rounding belong to the receiving university. Examples do not prescribe a passing threshold for every institution. The Anabin button opens the official database; the assessment dialog also has an Anabin guidance tab without automated recognition checks.
+
+The compact master’s-only eligibility checker uses `src/lib/masters-eligibility.ts` for its 63 subject areas, input validation, and owner-defined preparation rules. Step 1 contains only name, email, and WhatsApp. Step 2 contains exactly five fields: country (Germany), level (master’s), programme, CGPA (0–4), and IELTS. The IELTS dropdown combines No / not yet and Yes with an overall band, so no extra score field is added. **CGPA below 2.0 is red and takes priority. Otherwise, IELTS strictly above 6.5 is green; 6.5 and below, or no IELTS, is grey.** These thresholds are configurable in `mastersAssessmentCriteria`. Results contain a zone, one short paragraph, and the booking action for Muhammad Tayyab.
+
+These colours describe preparation, not official admission eligibility or acceptance chances; the result includes a short note to that effect. The checker does not collect or assess qualification status, recognition, subject fit, or individual IELTS bands. Each university sets its actual requirements. Labels such as MBBS/LLB/BBA represent subject backgrounds, not promised German master’s offerings. Input stays in component memory, persists when switching tool tabs, and is cleared when the dialog closes. Nothing is saved in browser storage, submitted to an endpoint, or emailed automatically by this checker.
 
 Consultation buttons open `/book-consultation/`. There is one session option: **Book a session with Muhammad Tayyab**. Visitors choose a preferred day and 15-minute time window, then provide their name, email, WhatsApp, highest qualification, destination, desired program, and an optional message. The contact section still uses `gofastgermany@gmail.com` and WhatsApp `+49 1577 8426688`.
 
-## Connect consultation email later
+## Connect Resend email
 
-The email recipient is deliberately left unset until you provide it. The form shows an error if email delivery is not configured; it never reports an unsent request as successful.
+The contact and booking handlers already send through Resend. Their recipient is **gofastgermany@gmail.com** and their sender is **GOFASTGERMANY <bookings@gofastgermany.com>**. `.env.example` contains these non-secret settings; `.env.local` is the private local configuration and is excluded from Git. A fresh checkout can copy `.env.example` to `.env.local`. The API key is deliberately blank until you add it. The form reports a failure when delivery is unconfigured rather than claiming that an email was sent.
 
-1. Create a [Resend account](https://resend.com) and [verify a sending domain](https://resend.com/docs/dashboard/domains/introduction) you own.
-2. Add these **server-only** variables in Vercel → Project Settings → Environment Variables, or in `.env.local` for local development:
+1. In [Resend Domains](https://resend.com/domains), choose **Add Domain** and enter `gofastgermany.com` (no `https://` or `www`). You must control its DNS. Select a sending region, then copy the domain's generated sending/authentication records into your DNS provider exactly as shown. Wait for the domain's sending status to become verified. Follow [Resend's domain guide](https://resend.com/docs/add-a-domain) for the current DKIM/SPF records and DMARC guidance. Use the supplied hostnames; receiving/inbound email is not needed for notifications delivered to Gmail, and existing root-domain mail routing should be preserved.
+2. In [Resend API Keys](https://resend.com/api-keys), select **Create API Key**. Name it `GOFASTGERMANY Website`, choose **Sending access**, and restrict it to `gofastgermany.com`. Copy the secret once and put it in the blank `RESEND_API_KEY=` line of `.env.local`. [API key guide](https://resend.com/docs/create-an-api-key).
+3. The resulting configuration is:
 
    ```dotenv
-   RESEND_API_KEY=your_resend_api_key
-   CONSULTATION_TO_EMAIL=your_destination_inbox
-   CONSULTATION_FROM_EMAIL="GOFASTGERMANY <bookings@your_verified_domain>"
+   RESEND_API_KEY=re_your_private_key
+   CONSULTATION_TO_EMAIL=gofastgermany@gmail.com
+   CONTACT_TO_EMAIL=gofastgermany@gmail.com
+   CONSULTATION_FROM_EMAIL="GOFASTGERMANY <bookings@gofastgermany.com>"
    ```
 
-3. Redeploy after adding or changing the variables. Never prefix these email variables with `NEXT_PUBLIC_`, commit their values, or put a key in client code. `.env.example` contains blank placeholders.
+4. Restart `npm.cmd run dev` after updating `.env.local`. Submit a contact enquiry and a booking request, then check Gmail Inbox/Spam and the Resend email logs. These submissions send real notifications once the key and domain are configured. Reply to each notification to confirm that Reply-To points to the applicant.
+5. For the live site, add the same four variables in **Vercel → Project Settings → Environment Variables**, select the deployment environments you use, and redeploy. In Vercel, paste the From value as `GOFASTGERMANY <bookings@gofastgermany.com>` without the surrounding dotenv quotes. See [Vercel environment variable instructions](https://vercel.com/docs/environment-variables/managing-environment-variables).
+
+Never prefix email credentials with `NEXT_PUBLIC_` or put the API key in client code, source control, or chat. No Gmail password or Gmail app password is required. No webhook, incoming mailbox, or database is needed for these notification forms. The eligibility checker still runs locally and does not send email.
 
 The recipient can be a Gmail inbox. The **sender** must use a domain verified in Resend; using a visitor’s address as the sender is not supported. The visitor’s address is set as `reply_to`, so replying to the notification reaches the applicant. Notification email includes every submitted detail and the date/time labeled `Europe/Berlin`. No email is sent to the visitor automatically.
 
